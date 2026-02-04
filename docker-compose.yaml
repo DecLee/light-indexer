@@ -1,7 +1,6 @@
-version: "3.8"
 services:
   database:
-    image: cockroachdb/cockroach:latest
+    image: cockroachdb/cockroach:latest-v25.2
     container_name: cdb-idx-${NETWORK}
     restart: always
     ports:
@@ -18,6 +17,8 @@ services:
         max-size: "20m"
         max-file: "2"
         compress: "false"
+    networks:
+      - shared_net
   conduit:
     container_name: idx-${NETWORK}-cdb
     image: urtho/conduit-cdb:latest
@@ -38,6 +39,8 @@ services:
         max-size: "20m"
         max-file: "2"
         compress: "false"
+    networks:
+    - shared_net
   api:
     container_name: idx-api-${NETWORK}
     image: urtho/algo-indexer-api-cdb:latest
@@ -59,3 +62,9 @@ services:
       - "100000"
       - "--max-transactions-limit"
       - "1000000"
+    networks:
+      - shared_net
+networks:
+  shared_net:
+    external: true
+    name: my_shared_network
